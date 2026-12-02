@@ -20,4 +20,9 @@ public class LookCommand : ICommand
 	{
 		Program.ShowRoom(player);
 	}
+
+	public string DescribeInterruptedAttempt()
+	{
+		return "As you look into the darkness, the darkness stares back at you.";
+	}
 }

@@ -20,4 +20,9 @@ public class InventoryCommand : ICommand
 	{
 		Program.ShowInventory(player);
 	}
+
+	public string DescribeInterruptedAttempt()
+	{
+		return "You rummage through your belongings looking for something, but something else finds you first.";
+	}
 }

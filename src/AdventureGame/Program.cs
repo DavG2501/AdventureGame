@@ -1,5 +1,6 @@
 ﻿using AdventureGame;
 using System.Linq;
+using static AdventureGame.ICommand;
 
 public class Program
 {
@@ -8,13 +9,6 @@ public class Program
 	public const string EAST = "EAST";
 	public const string WEST = "WEST";
 	public const string QUIT = "QUIT";
-	public const string GO = "GO";
-	public const string LOOK = "LOOK";
-	public const string TAKE = "TAKE";
-	public const string DROP = "DROP";
-	public const string INVENTORY = "INVENTORY";
-	public const string USE = "USE";
-	public const string OPEN = "OPEN";
 
 	public static void Main()
 	{
@@ -22,10 +16,13 @@ public class Program
 		Room gallery = new Room("Gallery", "A long gallery lined with faded banners.");
 		Room archive = new Room("Archive", "An archive whose shelves hold dust-covered chronicles.", false);
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
+		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
+		Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
 
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 		gallery.Connect(EAST, storage);
+		workshop.Connect(EAST, innerHall);
 
 		Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
 		Item brassToken = new Item("Brass Token", "A square brass token etched with a small tower.");
@@ -35,6 +32,14 @@ public class Program
 		Item ironKey = new Item("Iron Key", "A cold iron key with a square bow.");
 		Door ironDoor = new Door("Iron Door", ironKey);
 
+		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
+		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
+
+		// NUEVO: Llave y Cofre del Tesoro
+		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
+		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
+		TreasureChest chest = new TreasureChest("Treasure Chest", innerHall, chestKey, treasure);
+
 		gallery.PlaceItem(oldCoin);
 		gallery.PlaceItem(copperRing);
 		gallery.PlaceItem(lamp);
@@ -42,6 +47,19 @@ public class Program
 		archive.PlaceItem(ironKey);
 
 		gallery.AttachDoor(EAST, ironDoor);
+
+		Lever lever = new Lever("Lever", storage, workshop, NORTH);
+		storage.PlaceInteractable(lever);
+
+		storage.PlaceItem(weapon);
+		workshop.PlaceItem(potion);
+
+		Goblin goblin = new Goblin("Goblin", EAST);
+		workshop.PlaceGoblin(goblin);
+
+		// NUEVO: Colocar llave y cofre en InnerHall
+		innerHall.PlaceItem(chestKey);
+		innerHall.PlaceChest(chest);
 
 		Player player = new Player(entrance);
 
@@ -53,11 +71,12 @@ public class Program
 			new DropCommand(),
 			new InventoryCommand(),
 			new UseCommand(),
-			new OpenCommand()
+			new OpenCommand(),
+			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — Doors and Keys Lab");
-		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, {QUIT}.");
+		Console.WriteLine("Adventure Game — Treasure and Victory");
+		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 		ShowRoom(player);
 
 		while (true)
@@ -67,7 +86,7 @@ public class Program
 
 			if (normalized.Length == 0)
 			{
-				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -89,7 +108,7 @@ public class Program
 
 			if (selected is null)
 			{
-				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -99,21 +118,41 @@ public class Program
 				continue;
 			}
 
+			bool interrupted = false;
 			if (!HasLight(player))
 			{
 				bool safeRetreat = verb == GO && words.Length > 1 && words[1] == player.ReturnDirection;
-				bool safeLampReactivation = verb == USE && player.FindItem(string.Join(" ", words, 1, words.Length - 1)) is Lamp p_lamp && !p_lamp.IsOn;
+
+				bool safeLampReactivation = verb == USE &&
+					UseCommand.TryParseArguments(string.Join(" ", words, 1, words.Length - 1), out string itemName, out string? targetName) &&
+					targetName is null && player.FindItem(itemName) is Lamp p_lamp && !p_lamp.IsOn;
 
 				if (!safeRetreat && !safeLampReactivation)
 				{
-					Console.WriteLine("A heavy movement in the darkness interrupts your thoughts.");
+					Console.WriteLine(selected.DescribeInterruptedAttempt());
 					Console.WriteLine("A Grue devours you. You have been defeated.");
-					break;
+					player.Defeat();
+					interrupted = true;
 				}
 			}
 
-			string target = words.Length > 1 ? string.Join(" ", words, 1, words.Length - 1) : string.Empty;
-			selected.Execute(player, target);
+			if (!interrupted)
+			{
+				string target = words.Length > 1 ? string.Join(" ", words, 1, words.Length - 1) : string.Empty;
+				selected.Execute(player, target);
+			}
+
+			if (player.IsDefeated)
+			{
+				break;
+			}
+
+			// NUEVO: Condición de Victoria
+			if (player.Carries(treasure))
+			{
+				Console.WriteLine("You recovered the Treasure. Victory!");
+				break;
+			}
 		}
 	}
 
@@ -164,7 +203,6 @@ public class Program
 			Console.WriteLine($"  Items: {itemList}");
 		}
 
-		// NUEVO: Mostrar estado de las puertas
 		foreach (string direction in new[] { NORTH, SOUTH, EAST, WEST })
 		{
 			Door? door = room.GetDoor(direction);
@@ -173,6 +211,24 @@ public class Program
 				string state = door.IsOpen ? "open" : door.IsLocked ? "locked" : "closed";
 				Console.WriteLine($"  {direction} door: {door.Name} ({state})");
 			}
+		}
+
+		// MODIFICADO
+		foreach (IInteractable interactable in room.Interactables)
+		{
+			Console.WriteLine($"  Mechanism: {interactable.Name} ({interactable.Status})");
+		}
+
+		foreach (Goblin goblin in room.Goblins)
+		{
+			Console.WriteLine($"  Creature: {goblin.Name}");
+		}
+
+		// NUEVO: Mostrar el Cofre
+		if (room.Chest is TreasureChest chest)
+		{
+			string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";
+			Console.WriteLine($"  Container: {chest.Name} ({state})");
 		}
 	}
 

@@ -8,7 +8,7 @@ public class Lamp : Item
 	{
 	}
 
-	public string Toggle(Room room)
+	public string Toggle(Player player)
 	{
 		IsOn = !IsOn;
 
@@ -17,8 +17,27 @@ public class Lamp : Item
 			return "The Lamp is now on.";
 		}
 
-		return room.IsLit
+		return Program.HasLight(player)
 			? "The Lamp is now off."
 			: "The Lamp is now off." + System.Environment.NewLine + "The room falls dark.";
+	}
+
+	// NUEVO: Override
+	public override bool TryUse(Player player, string? target, out string message)
+	{
+		if (target is not null)
+		{
+			message = "The Lamp does not accept a target.";
+			return false;
+		}
+
+		if (!player.Carries(this))
+		{
+			message = $"You must carry the {Name} to use it.";
+			return false;
+		}
+
+		message = Toggle(player);
+		return true;
 	}
 }

@@ -21,4 +21,9 @@ public class TakeCommand : ICommand
 		player.TryTake(target, out string message);
 		Console.WriteLine(message);
 	}
+
+	public string DescribeInterruptedAttempt()
+	{
+		return "You reach into the blackness. Something reaches back.";
+	}
 }

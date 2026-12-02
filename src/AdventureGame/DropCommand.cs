@@ -21,4 +21,9 @@ public class DropCommand : ICommand
 		player.TryDrop(target, out string message);
 		Console.WriteLine(message);
 	}
+
+	public string DescribeInterruptedAttempt()
+	{
+		return "You drop one of your belongings. The sound it makes echoes and serves as a beacon for the thing that lurks in the darkness.";
+	}
 }

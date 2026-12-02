@@ -35,7 +35,6 @@ public class Program
 		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
 		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
 
-		// NUEVO: Llave y Cofre del Tesoro
 		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
 		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
 		TreasureChest chest = new TreasureChest("Treasure Chest", innerHall, chestKey, treasure);
@@ -57,7 +56,6 @@ public class Program
 		Goblin goblin = new Goblin("Goblin", EAST);
 		workshop.PlaceGoblin(goblin);
 
-		// NUEVO: Colocar llave y cofre en InnerHall
 		innerHall.PlaceItem(chestKey);
 		innerHall.PlaceChest(chest);
 
@@ -72,11 +70,12 @@ public class Program
 			new InventoryCommand(),
 			new UseCommand(),
 			new OpenCommand(),
-			new InteractCommand()
+			new InteractCommand(),
+			new MapCommand() // <-- BONUS
 		};
 
 		Console.WriteLine("Adventure Game — Treasure and Victory");
-		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, {QUIT}.");
+		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, MAP, {INVENTORY}, {QUIT}.");
 		ShowRoom(player);
 
 		while (true)
@@ -86,7 +85,7 @@ public class Program
 
 			if (normalized.Length == 0)
 			{
-				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
+				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, MAP, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -108,7 +107,7 @@ public class Program
 
 			if (selected is null)
 			{
-				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
+				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INTERACT} <object name>, MAP, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -147,7 +146,6 @@ public class Program
 				break;
 			}
 
-			// NUEVO: Condición de Victoria
 			if (player.Carries(treasure))
 			{
 				Console.WriteLine("You recovered the Treasure. Victory!");
@@ -213,7 +211,6 @@ public class Program
 			}
 		}
 
-		// MODIFICADO
 		foreach (IInteractable interactable in room.Interactables)
 		{
 			Console.WriteLine($"  Mechanism: {interactable.Name} ({interactable.Status})");
@@ -224,7 +221,6 @@ public class Program
 			Console.WriteLine($"  Creature: {goblin.Name}");
 		}
 
-		// NUEVO: Mostrar el Cofre
 		if (room.Chest is TreasureChest chest)
 		{
 			string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";

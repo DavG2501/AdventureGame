@@ -31,7 +31,6 @@ public class Player
 		return Health;
 	}
 
-	// NUEVO
 	public bool Carries(Item item)
 	{
 		foreach (Item carried in _inventory)
@@ -44,7 +43,6 @@ public class Player
 		return false;
 	}
 
-	// NUEVO
 	public bool TryRecoverWithPotion(Potion potion, out string message)
 	{
 		ArgumentNullException.ThrowIfNull(potion);

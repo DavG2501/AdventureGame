@@ -337,7 +337,8 @@ public class GrueCommandTests
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
 			"INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
-			"USE POTION", "USE WEAPON ON GOBLIN", "GO EAST", "INVENTORY", "QUIT");
+			"USE POTION", "USE WEAPON ON GOBLIN", "OPEN INNER HALL DOOR",
+			"GO EAST", "INVENTORY", "QUIT");
 
 		int wounded = output.IndexOf("You are Wounded.", StringComparison.Ordinal);
 		int healed = output.IndexOf("You drink the Potion and recover. You are Healthy.", StringComparison.Ordinal);
@@ -407,7 +408,8 @@ public class GrueCommandTests
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
 			"INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
-			"USE POTION", "USE WEAPON ON GOBLIN", "GO EAST", "OPEN TREASURE CHEST",
+			"USE POTION", "USE WEAPON ON GOBLIN", "OPEN INNER HALL DOOR",
+			"GO EAST", "OPEN TREASURE CHEST",
 			"TAKE TREASURE", "TAKE CHEST KEY", "OPEN TREASURE CHEST",
 			"LOOK", "TAKE TREASURE", "QUIT");
 
@@ -436,7 +438,8 @@ public class GrueCommandTests
 		string output = Play(
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
-			"INTERACT LEVER", "GO NORTH", "USE WEAPON ON GOBLIN", "GO EAST",
+			"INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
+			"USE POTION", "USE WEAPON ON GOBLIN", "OPEN INNER HALL DOOR", "GO EAST",
 			"TAKE CHEST KEY", "OPEN TREASURE CHEST", "LOOK", "QUIT");
 
 		Assert.Contains("The Treasure is now in Inner Hall.", output);

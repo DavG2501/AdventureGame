@@ -38,6 +38,7 @@ public class Program
 		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
 		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
 		TreasureChest chest = new TreasureChest("Treasure Chest", innerHall, chestKey, treasure);
+		Door innerHallDoor = new Door("Inner Hall Door");
 
 		gallery.PlaceItem(oldCoin);
 		gallery.PlaceItem(copperRing);
@@ -46,6 +47,7 @@ public class Program
 		archive.PlaceItem(ironKey);
 
 		gallery.AttachDoor(EAST, ironDoor);
+		workshop.AttachDoor(EAST, innerHallDoor);
 
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
 		storage.PlaceInteractable(lever);

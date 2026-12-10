@@ -45,7 +45,6 @@ public class Goblin
 		return true;
 	}
 
-	// NUEVO: Derrota con el arma
 	public bool TryDefeat(Player player, Weapon weapon, out string message)
 	{
 		ArgumentNullException.ThrowIfNull(player);

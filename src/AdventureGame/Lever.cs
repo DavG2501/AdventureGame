@@ -11,7 +11,6 @@ public class Lever : IInteractable
 	public Room Source { get; }
 	public bool IsActivated => ReferenceEquals(Source.GetNeighbor(_direction), _destination);
 
-	// NUEVO
 	public string Status => IsActivated ? "activated" : "inactive";
 
 	public Lever(string name, Room source, Room destination, string direction)

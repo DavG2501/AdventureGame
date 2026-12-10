@@ -11,7 +11,6 @@ public class Item
 		Description = description;
 	}
 
-	// NUEVO: Método virtual base
 	public virtual bool TryUse(Player player, string? target, out string message)
 	{
 		message = $"You cannot use the {Name}.";

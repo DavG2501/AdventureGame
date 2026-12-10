@@ -22,7 +22,6 @@ public class Lamp : Item
 			: "The Lamp is now off." + System.Environment.NewLine + "The room falls dark.";
 	}
 
-	// NUEVO: Override
 	public override bool TryUse(Player player, string? target, out string message)
 	{
 		if (target is not null)

@@ -10,7 +10,7 @@ public interface ICommand
 	public const string INVENTORY = "INVENTORY";
 	public const string USE = "USE";
 	public const string OPEN = "OPEN";
-	public const string INTERACT = "INTERACT"; // <-- NUEVO
+	public const string INTERACT = "INTERACT";
 
 	string Verb { get; }
 	bool HasValidArguments(string[] words, out string message);

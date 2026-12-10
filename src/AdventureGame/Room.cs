@@ -17,7 +17,6 @@ public class Room
 	private readonly List<Item> _items = new();
 	public IReadOnlyList<Item> Items => _items.AsReadOnly();
 
-	// MODIFICADO: De Lever a IInteractable
 	private readonly List<IInteractable> _interactables = new List<IInteractable>();
 	public IReadOnlyList<IInteractable> Interactables => _interactables.AsReadOnly();
 
@@ -26,7 +25,6 @@ public class Room
 
 	private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
 
-	// NUEVO: Colección de Chest
 	public TreasureChest? Chest { get; private set; }
 
 	public Room? North { get; private set; }
@@ -130,7 +128,6 @@ public class Room
 				StringComparison.OrdinalIgnoreCase));
 	}
 
-	// MODIFICADO: Métodos para Interactables
 	public void PlaceInteractable(IInteractable interactable)
 	{
 		ArgumentNullException.ThrowIfNull(interactable);
@@ -269,7 +266,6 @@ public class Room
 		neighbor._doors.Add(opposite, door);
 	}
 
-	// NUEVOS: Métodos para TreasureChest
 	public void PlaceChest(TreasureChest chest)
 	{
 		ArgumentNullException.ThrowIfNull(chest);

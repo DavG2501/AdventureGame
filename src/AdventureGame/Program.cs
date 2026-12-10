@@ -73,7 +73,7 @@ public class Program
 			new UseCommand(),
 			new OpenCommand(),
 			new InteractCommand(),
-			new MapCommand() // <-- BONUS
+			new MapCommand()
 		};
 
 		Console.WriteLine("Adventure Game — Treasure and Victory");
